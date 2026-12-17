@@ -1,13 +1,13 @@
 package br.edu.ifpa.gestaoalunos.client;
 
 import br.edu.ifpa.gestaoalunos.dto.ViaCepResponse;
+import br.edu.ifpa.gestaoalunos.exception.IntegracaoExternaException;
+import br.edu.ifpa.gestaoalunos.exception.RecursoNaoEncontradoException;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
 
@@ -37,13 +37,11 @@ public class ViaCepClient {
                     .body(ViaCepResponse.class);
 
             if (response == null || Boolean.TRUE.equals(response.erro())) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CEP não encontrado no ViaCEP: " + cepLimpo);
+                throw new RecursoNaoEncontradoException("CEP não encontrado no ViaCEP: " + cepLimpo);
             }
             return response;
-        } catch (ResponseStatusException ex) {
-            throw ex;
         } catch (RestClientException ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Erro ao consultar o serviço ViaCEP.");
+            throw new IntegracaoExternaException("Erro ao consultar o serviço ViaCEP.", ex);
         }
     }
 }
