@@ -6,12 +6,12 @@ import br.edu.ifpa.gestaoalunos.entity.Aluno;
 import br.edu.ifpa.gestaoalunos.entity.Curso;
 import br.edu.ifpa.gestaoalunos.entity.Matricula;
 import br.edu.ifpa.gestaoalunos.entity.enums.StatusMatricula;
+import br.edu.ifpa.gestaoalunos.exception.RecursoNaoEncontradoException;
+import br.edu.ifpa.gestaoalunos.exception.RegraDeNegocioException;
 import br.edu.ifpa.gestaoalunos.repository.AlunoRepository;
 import br.edu.ifpa.gestaoalunos.repository.CursoRepository;
 import br.edu.ifpa.gestaoalunos.repository.MatriculaRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -40,18 +40,18 @@ public class MatriculaService {
 
     public MatriculaResponse criar(MatriculaRequest request) {
         Aluno aluno = alunoRepository.findById(request.alunoId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado."));
         Curso curso = cursoRepository.findById(request.cursoId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Curso não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Curso não encontrado."));
 
         StatusMatricula status = request.status() != null ? request.status() : StatusMatricula.ATIVA;
 
         if (status == StatusMatricula.ATIVA) {
             if (matriculaRepository.existsByAlunoIdAndCursoIdAndStatus(aluno.getId(), curso.getId(), StatusMatricula.ATIVA)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Aluno já possui matrícula ativa neste curso.");
+                throw new RegraDeNegocioException("Aluno já possui matrícula ativa neste curso.");
             }
             if (matriculaRepository.countByCursoIdAndStatus(curso.getId(), StatusMatricula.ATIVA) >= curso.getVagas()) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Não há vagas disponíveis neste curso.");
+                throw new RegraDeNegocioException("Não há vagas disponíveis neste curso.");
             }
         }
 
@@ -64,7 +64,7 @@ public class MatriculaService {
 
     public MatriculaResponse alterarStatus(Long id, StatusMatricula novoStatus) {
         Matricula matricula = matriculaRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Matrícula não encontrada."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Matrícula não encontrada."));
 
         matricula.alterarStatus(novoStatus);
         return MatriculaResponse.fromEntity(matriculaRepository.save(matricula));
