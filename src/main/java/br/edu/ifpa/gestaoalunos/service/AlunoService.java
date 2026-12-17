@@ -5,11 +5,11 @@ import br.edu.ifpa.gestaoalunos.dto.AlunoRequest;
 import br.edu.ifpa.gestaoalunos.dto.AlunoResponse;
 import br.edu.ifpa.gestaoalunos.dto.ViaCepResponse;
 import br.edu.ifpa.gestaoalunos.entity.Aluno;
+import br.edu.ifpa.gestaoalunos.exception.RecursoNaoEncontradoException;
+import br.edu.ifpa.gestaoalunos.exception.RegraDeNegocioException;
 import br.edu.ifpa.gestaoalunos.repository.AlunoRepository;
 import br.edu.ifpa.gestaoalunos.repository.MatriculaRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -36,16 +36,16 @@ public class AlunoService {
 
     public AlunoResponse buscarPorId(Long id) {
         Aluno aluno = alunoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado."));
         return AlunoResponse.fromEntity(aluno);
     }
 
     public AlunoResponse criar(AlunoRequest request) {
         if (alunoRepository.existsByEmailIgnoreCase(request.email())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado.");
+            throw new RegraDeNegocioException("E-mail já cadastrado.");
         }
         if (alunoRepository.existsByCpf(request.cpf())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "CPF já cadastrado.");
+            throw new RegraDeNegocioException("CPF já cadastrado.");
         }
 
         String cepLimpo = request.cep().replaceAll("\\D", "");
@@ -67,13 +67,13 @@ public class AlunoService {
 
     public AlunoResponse atualizar(Long id, AlunoRequest request) {
         Aluno aluno = alunoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado."));
 
         if (alunoRepository.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado para outro aluno.");
+            throw new RegraDeNegocioException("E-mail já cadastrado para outro aluno.");
         }
         if (alunoRepository.existsByCpfAndIdNot(request.cpf(), id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "CPF já cadastrado para outro aluno.");
+            throw new RegraDeNegocioException("CPF já cadastrado para outro aluno.");
         }
 
         String cepLimpo = request.cep().replaceAll("\\D", "");
@@ -95,10 +95,10 @@ public class AlunoService {
 
     public void deletar(Long id) {
         if (!alunoRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado.");
+            throw new RecursoNaoEncontradoException("Aluno não encontrado.");
         }
         if (matriculaRepository.existsByAlunoId(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possível excluir aluno com matrículas vinculadas.");
+            throw new RegraDeNegocioException("Não é possível excluir aluno com matrículas vinculadas.");
         }
         alunoRepository.deleteById(id);
     }
