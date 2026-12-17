@@ -11,5 +11,4 @@ public record ViaCepResponse(
         String localidade,
         String uf,
         Boolean erro
-) {
-}
+) {}
