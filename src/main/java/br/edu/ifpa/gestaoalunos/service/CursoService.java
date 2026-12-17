@@ -3,10 +3,10 @@ package br.edu.ifpa.gestaoalunos.service;
 import br.edu.ifpa.gestaoalunos.dto.CursoRequest;
 import br.edu.ifpa.gestaoalunos.dto.CursoResponse;
 import br.edu.ifpa.gestaoalunos.entity.Curso;
+import br.edu.ifpa.gestaoalunos.exception.RecursoNaoEncontradoException;
+import br.edu.ifpa.gestaoalunos.exception.RegraDeNegocioException;
 import br.edu.ifpa.gestaoalunos.repository.CursoRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -27,13 +27,13 @@ public class CursoService {
 
     public CursoResponse buscarPorId(Long id) {
         Curso curso = cursoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Curso não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Curso não encontrado."));
         return CursoResponse.fromEntity(curso);
     }
 
     public CursoResponse criar(CursoRequest request) {
         if (cursoRepository.existsByCodigoIgnoreCase(request.codigo())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um curso com este código.");
+            throw new RegraDeNegocioException("Já existe um curso com este código.");
         }
 
         Curso curso = new Curso(request.nome(), request.codigo(), request.cargaHoraria(), request.vagas());
