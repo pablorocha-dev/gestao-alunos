@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: e4863d30-08ac-4a46-8944-816a18a2e10f
+
+localResources:
+  collections:
+    - ../docs/postman_collection_gestao_de_alunos.json

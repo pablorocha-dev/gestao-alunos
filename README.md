@@ -41,24 +41,24 @@ A API opera em modo **Stateless** (`SessionCreationPolicy.STATELESS`) com dois u
 
 ## Endpoints Principais (`/api/v1`)
 
-| Método | Rota | Descrição |
-| :--- | :--- | :--- |
-| `GET` | `/api/v1/cursos` | Lista todos os cursos |
-| `GET` | `/api/v1/cursos/{id}` | Busca curso por ID |
-| `POST` | `/api/v1/cursos` | Cadastra novo curso (`ADMIN`) |
-| `GET` | `/api/v1/alunos` | Lista todos os alunos |
-| `GET` | `/api/v1/alunos/{id}` | Busca aluno por ID |
-| `POST` | `/api/v1/alunos` | Cadastra aluno **consumindo ViaCEP** pelo CEP informado (`ADMIN`) |
-| `PUT` | `/api/v1/alunos/{id}` | Atualiza dados do aluno e reconsulta o CEP (`ADMIN`) |
-| `DELETE` | `/api/v1/alunos/{id}` | Remove aluno sem matrículas vinculadas (`ADMIN`) |
-| `GET` | `/api/v1/matriculas` | Lista todas as matrículas |
-| `POST` | `/api/v1/matriculas` | Realiza matrícula validando duplicidade e vagas (`ADMIN`) |
-| `PATCH` | `/api/v1/matriculas/{id}/status?status=TRANCADA` | Altera apenas o status da matrícula (`ATIVA`, `TRANCADA`, `CANCELADA`) |
+| Método   | Rota                                             | Descrição                                                              |
+| :------- | :----------------------------------------------- | :--------------------------------------------------------------------- |
+| `GET`    | `/api/v1/cursos`                                 | Lista todos os cursos                                                  |
+| `GET`    | `/api/v1/cursos/{id}`                            | Busca curso por ID                                                     |
+| `POST`   | `/api/v1/cursos`                                 | Cadastra novo curso (`ADMIN`)                                          |
+| `GET`    | `/api/v1/alunos`                                 | Lista todos os alunos                                                  |
+| `GET`    | `/api/v1/alunos/{id}`                            | Busca aluno por ID                                                     |
+| `POST`   | `/api/v1/alunos`                                 | Cadastra aluno **consumindo ViaCEP** pelo CEP informado (`ADMIN`)      |
+| `PUT`    | `/api/v1/alunos/{id}`                            | Atualiza dados do aluno e reconsulta o CEP (`ADMIN`)                   |
+| `DELETE` | `/api/v1/alunos/{id}`                            | Remove aluno sem matrículas vinculadas (`ADMIN`)                       |
+| `GET`    | `/api/v1/matriculas`                             | Lista todas as matrículas                                              |
+| `POST`   | `/api/v1/matriculas`                             | Realiza matrícula validando duplicidade e vagas (`ADMIN`)              |
+| `PATCH`  | `/api/v1/matriculas/{id}/status?status=TRANCADA` | Altera apenas o status da matrícula (`ATIVA`, `TRANCADA`, `CANCELADA`) |
 
 ---
 
 ## Testando no Postman
 
 1. Abra o **Postman** e clique em **Import**.
-2. Selecione o arquivo `docs/gestao-alunos.postman_collection.json`.
+2. Selecione o arquivo `docs/postman_collection_gestao_de_alunos.json`.
 3. Execute as pastas na ordem (`01` a `04`) para validar autenticação (`401`/`403`), validações (`400`), recursos inexistentes (`404`), regras de negócio (`409`), consumo do ViaCEP e atualização parcial (`PATCH`).
